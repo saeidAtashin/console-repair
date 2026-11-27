@@ -21,7 +21,10 @@ function isCleanSitemapPath(path: string): boolean {
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("sitemap catalog timeout")), ms);
+    const timer = setTimeout(
+      () => reject(new Error("sitemap catalog timeout")),
+      ms,
+    );
     promise.then(
       (value) => {
         clearTimeout(timer);
@@ -68,7 +71,9 @@ function staticSitemapRows(lastModified: Date): MetadataRoute.Sitemap {
   return rows;
 }
 
-async function catalogSitemapRows(lastModified: Date): Promise<MetadataRoute.Sitemap> {
+async function catalogSitemapRows(
+  lastModified: Date,
+): Promise<MetadataRoute.Sitemap> {
   const gameEntries: MetadataRoute.Sitemap = [];
 
   for (const consoleSlug of GAME_INSTALL_CONSOLES) {
@@ -82,7 +87,7 @@ async function catalogSitemapRows(lastModified: Date): Promise<MetadataRoute.Sit
         const row = toSitemapRow(
           {
             path: installGameDetailPath(consoleSlug, game.slug),
-            changeFrequency: "weekly",
+            changeFrequency: "weekly" as const,
             priority: featured ? 0.7 : 0.5,
           },
           lastModified,
