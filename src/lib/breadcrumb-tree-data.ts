@@ -150,6 +150,10 @@ export const siteBreadcrumbTree: BranchNode = {
       title: "همه خدمات",
       href: "/services",
     },
+    {
+      title: "نصب GTA 6",
+      href: "/gta-6-installation",
+    },
     ...(SHOP_ENABLED
       ? [
           {

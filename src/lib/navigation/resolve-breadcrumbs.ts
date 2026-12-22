@@ -37,6 +37,8 @@ const STATIC_PAGES: Record<string, string> = {
   "/faq": "سوالات متداول",
   "/terms": "قوانین و شرایط",
   "/privacy-policy": "حریم خصوصی",
+  "/gta-6-installation": "نصب GTA 6",
+  "/gta-6-cheats": "چیت GTA 6",
 };
 
 function withHome(...segments: BreadcrumbItem[]): BreadcrumbItem[] {

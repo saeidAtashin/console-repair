@@ -83,6 +83,13 @@ export default async function GameInstallIndexPage({ searchParams }: Props) {
       >
         <h1 className="text-4xl font-black md:text-5xl">لیست بازی‌ها</h1>
         <p className="mt-4 max-w-3xl text-lg text-zinc-400">{DESCRIPTION}</p>
+        <Link
+          href="/gta-6-installation"
+          className="mt-6 inline-flex items-center gap-2 rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-4 py-2 text-sm font-bold text-fuchsia-200 transition hover:border-fuchsia-300/50"
+        >
+          نصب GTA 6 روی PS5 و Xbox
+          <ChevronLeft className="h-4 w-4" />
+        </Link>
 
         <GameInstallConsoleTabs activeConsole={consoleFilter} />
 

@@ -28,6 +28,7 @@ export default function MobileActionBar() {
   const repairHref = inferRepairHrefFromPath(pathname);
 
   if (shouldHideMobileActionBar(pathname)) return null;
+  if (pathname === "/gta-6-installation") return null;
 
   return (
     <>
