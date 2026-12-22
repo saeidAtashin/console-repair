@@ -118,6 +118,7 @@ export default function RepairFormClient({
   const [problemTypeId, setProblemTypeId] = useState<number | "">("");
   const [devicesLoading, setDevicesLoading] = useState(true);
   const [problemTypesLoading, setProblemTypesLoading] = useState(false);
+  const [problemTypeError, setProblemTypeError] = useState<string | null>(null);
 
   const selectedDevice = devices.find((device) => device.id === deviceTypeId);
 
@@ -173,16 +174,22 @@ export default function RepairFormClient({
   const loadProblemTypes = useCallback(async (deviceId: number) => {
     setProblemTypesLoading(true);
     setProblemTypeId("");
+    setProblemTypeError(null);
 
     try {
       const results = await fetchRepairProblemTypes(deviceId);
       setProblemTypes(results);
       if (results.length === 1) {
         setProblemTypeId(results[0].id);
+      } else if (results.length === 0) {
+        setProblemTypeError(
+          "نوع مشکل برای این دستگاه در سرور ثبت نشده است.",
+        );
       }
     } catch (error) {
       console.error(error);
       setProblemTypes([]);
+      setProblemTypeError("بارگذاری نوع مشکل انجام نشد. دوباره تلاش کنید.");
     } finally {
       setProblemTypesLoading(false);
     }
@@ -201,6 +208,8 @@ export default function RepairFormClient({
           if (matched) {
             setDeviceTypeId(matched.id);
             void loadProblemTypes(matched.id);
+          } else {
+            setSubmitError("دستگاه مورد نظر در سرور یافت نشد.");
           }
         } else if (deviceGroup) {
           const group = groupRepairDevices(results).find(
@@ -233,6 +242,19 @@ export default function RepairFormClient({
 
     try {
       await requestSubmit(data.phone, async () => {
+        if (deviceTypeId === "") {
+          throw new Error("دستگاه را انتخاب کنید.");
+        }
+        if (problemTypes.length === 0) {
+          throw new Error(
+            "نوع مشکل برای این دستگاه در سرور ثبت نشده است. کمی بعد دوباره تلاش کنید.",
+          );
+        }
+        if (problemTypeId === "") {
+          setProblemTypeError("نوع مشکل را انتخاب کنید.");
+          throw new Error("نوع مشکل را انتخاب کنید.");
+        }
+
         const payload = buildRepairRequestPayload(
           data,
           deviceTypeId,
@@ -249,11 +271,16 @@ export default function RepairFormClient({
         setSuccess(true);
         reset(defaultValues);
         setImagePreview(null);
-        setProblemTypeId("");
+        setProblemTypeError(null);
         if (!consoleId) {
           setDeviceTypeId("");
+          setProblemTypeId("");
           setProblemTypes([]);
           onConsoleChange?.(undefined);
+        } else if (problemTypes.length === 1) {
+          setProblemTypeId(problemTypes[0].id);
+        } else {
+          setProblemTypeId("");
         }
         onSuccess?.();
       });
@@ -385,6 +412,7 @@ export default function RepairFormClient({
                 setDeviceTypeId(id);
                 setProblemTypeId("");
                 setProblemTypes([]);
+                setProblemTypeError(null);
                 void loadProblemTypes(id);
                 const device = devices.find((item) => item.id === id);
                 onConsoleChange?.(
@@ -463,21 +491,29 @@ export default function RepairFormClient({
             />
 
             <FormSelect
-              label="نوع مشکل ( اختیاری )"
+              label="نوع مشکل *"
               id="repair-problem-type"
               value={problemTypeId === "" ? "" : String(problemTypeId)}
+              error={problemTypeError}
               onChange={(e) => {
                 const value = e.target.value;
                 setProblemTypeId(value ? Number(value) : "");
+                setProblemTypeError(null);
               }}
-              disabled={deviceTypeId === "" || problemTypesLoading}
+              disabled={
+                deviceTypeId === "" ||
+                problemTypesLoading ||
+                problemTypes.length === 0
+              }
             >
               <option value="">
                 {deviceTypeId === ""
                   ? "ابتدا دستگاه را انتخاب کنید"
                   : problemTypesLoading
                     ? "در حال بارگذاری..."
-                    : "نوع مشکل را انتخاب کنید"}
+                    : problemTypes.length === 0
+                      ? "نوع مشکلی برای این دستگاه ثبت نشده"
+                      : "نوع مشکل را انتخاب کنید"}
               </option>
               {problemTypes.map((type) => (
                 <option key={type.id} value={type.id}>
@@ -504,7 +540,14 @@ export default function RepairFormClient({
 
             <button
               type="submit"
-              disabled={loading || verifying}
+              disabled={
+                loading ||
+                verifying ||
+                deviceTypeId === "" ||
+                problemTypeId === "" ||
+                problemTypesLoading ||
+                problemTypes.length === 0
+              }
               className={cn(
                 "h-14 w-full rounded-2xl font-bold text-black transition-all disabled:opacity-40",
                 theme.submit,

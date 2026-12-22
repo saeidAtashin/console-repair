@@ -85,6 +85,64 @@ function normalizeHint(value: string): string {
   return value.toLowerCase().replace(/[\s_-]+/g, "");
 }
 
+const MODEL_DEVICE_NAMES: Record<string, string[]> = {
+  ps5: ["PlayStation 5", "ps5"],
+  "ps5-slim": ["PlayStation 5 Slim", "ps5 slim", "ps5slim"],
+  "ps5-pro": ["PlayStation 5 Pro", "ps5 pro", "ps5pro"],
+  ps4: ["PlayStation 4", "ps4"],
+  "ps4-slim": ["PlayStation 4 Slim", "ps4 slim", "ps4slim"],
+  "ps4-pro": ["PlayStation 4 Pro", "ps4 pro", "ps4pro"],
+  "xbox-series-x": ["Xbox Series X", "xbox series x"],
+  "xbox-series-s": ["Xbox Series S", "xbox series s"],
+  "xbox-one": ["Xbox One", "xboxone"],
+  "xbox-one-s": ["Xbox One S", "xbox one s"],
+  "xbox-one-x": ["Xbox One X", "xbox one x"],
+  switch: ["Nintendo Switch"],
+  "switch-oled": ["Nintendo Switch OLED"],
+  "switch-lite": ["Nintendo Switch Lite"],
+  dualsense: ["DualSense"],
+  "dualshock-4": ["DualShock 4"],
+  "xbox-wireless": ["Xbox Wireless Controller"],
+  "joy-con": ["Joy-Con", "Nintendo Switch Joy-Con"],
+};
+
+const FAMILY_BASE_DEVICE_NAMES: Record<string, string[]> = {
+  "playstation-5": ["PlayStation 5", "ps5"],
+  "playstation-4": ["PlayStation 4", "ps4"],
+  "xbox-series": ["Xbox Series X", "Xbox Series S", "xbox1"],
+  "xbox-one": ["Xbox One", "xboxone"],
+  "nintendo-switch": ["Nintendo Switch"],
+  dualsense: ["DualSense"],
+  "dualshock-4": ["DualShock 4"],
+  "xbox-wireless": ["Xbox Wireless Controller"],
+  "joy-con": ["Joy-Con"],
+};
+
+function findDeviceByNames(
+  devices: { id: number; name: string }[],
+  names: string[],
+): { id: number; name: string } | undefined {
+  const wanted = new Set(names.map(normalizeHint).filter(Boolean));
+  return devices.find((device) => wanted.has(normalizeHint(device.name)));
+}
+
+function expandModelHints(modelLabel?: string, modelId?: string): string[] {
+  const hints = [modelLabel, modelId].filter(
+    (hint): hint is string => Boolean(hint),
+  );
+  const mapped = modelId ? MODEL_DEVICE_NAMES[modelId] : undefined;
+  if (mapped) hints.push(...mapped);
+
+  const playstationLabel = modelLabel
+    ?.replace(/^ps5\b/i, "PlayStation 5")
+    .replace(/^ps4\b/i, "PlayStation 4");
+  if (playstationLabel && playstationLabel !== modelLabel) {
+    hints.push(playstationLabel);
+  }
+
+  return hints;
+}
+
 function inferredConsoleId(deviceName: string): ConsoleId | undefined {
   const mapped = consoleIdFromDeviceName(deviceName);
   if (mapped) return mapped;
@@ -118,10 +176,25 @@ export function matchDeviceForDiagnosis(
 
   const family = catalog.families.find((item) => item.id === session.familyId);
   const model = catalog.models.find((item) => item.id === session.modelId);
+
+  if (model && !model.unknown) {
+    const exact = findDeviceByNames(
+      devices,
+      MODEL_DEVICE_NAMES[model.id] ?? expandModelHints(model.label, model.id),
+    );
+    if (exact) return exact;
+  } else if (session.familyId) {
+    const familyBase = findDeviceByNames(
+      devices,
+      FAMILY_BASE_DEVICE_NAMES[session.familyId] ?? [],
+    );
+    if (familyBase) return familyBase;
+  }
+
   const hints = [
     ...(family?.apiHints ?? []),
     family?.label,
-    model?.label,
+    ...expandModelHints(model?.label, model?.id),
     session.familyId,
     session.modelId,
   ].filter((hint): hint is string => Boolean(hint));
@@ -138,7 +211,9 @@ export function matchDeviceForDiagnosis(
     for (const hint of hints) {
       const needle = normalizeHint(hint);
       if (!needle) continue;
-      if (compact.includes(needle) || needle.includes(compact)) {
+      if (compact === needle) {
+        score += 24;
+      } else if (compact.includes(needle)) {
         score += needle.length > 8 ? 6 : 4;
       }
     }

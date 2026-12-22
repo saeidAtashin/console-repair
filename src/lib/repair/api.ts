@@ -47,16 +47,27 @@ export function buildRepairRequestPayload(
   devices: RepairDevice[],
   problemTypes: RepairProblemType[],
 ): RepairRequestPayload {
-  const device_type =
-    deviceTypeId !== "" ? deviceTypeId : (devices[0]?.id ?? 1);
-  const problem_type =
-    problemTypeId !== "" ? problemTypeId : (problemTypes[0]?.id ?? 1);
+  if (deviceTypeId === "") {
+    throw new Error("دستگاه را انتخاب کنید.");
+  }
+  if (problemTypeId === "") {
+    throw new Error("نوع مشکل را انتخاب کنید.");
+  }
+  if (devices.length > 0 && !devices.some((device) => device.id === deviceTypeId)) {
+    throw new Error("دستگاه انتخاب‌شده معتبر نیست.");
+  }
+  if (
+    problemTypes.length === 0 ||
+    !problemTypes.some((type) => type.id === problemTypeId)
+  ) {
+    throw new Error("نوع مشکل برای ثبت درخواست یافت نشد.");
+  }
 
   return {
     name: form.name?.trim() ? form.name.trim() : API_PLACEHOLDER,
     phone_number: form.phone,
-    device_type,
-    problem_type,
+    device_type: deviceTypeId,
+    problem_type: problemTypeId,
     description: form.description?.trim()
       ? form.description.trim()
       : API_PLACEHOLDER,

@@ -45,6 +45,35 @@ export class ApiError extends Error {
   }
 }
 
+function formatApiErrorMessage(payload: unknown, status: number): string {
+  if (!payload || typeof payload !== "object") {
+    return `Request failed with status ${status}`;
+  }
+
+  const record = payload as { message?: unknown; details?: unknown };
+  const detailMessages = Array.isArray(record.details)
+    ? record.details
+        .map((item) => {
+          if (!item || typeof item !== "object") return null;
+          const message = (item as { message?: unknown }).message;
+          return typeof message === "string" && message.trim()
+            ? message.trim()
+            : null;
+        })
+        .filter((item): item is string => Boolean(item))
+    : [];
+
+  if (detailMessages.length > 0) {
+    return detailMessages.join(" ");
+  }
+
+  if (typeof record.message === "string" && record.message.trim()) {
+    return record.message;
+  }
+
+  return `Request failed with status ${status}`;
+}
+
 type ApiRequestOptions = Omit<RequestInit, "headers"> & {
   headers?: HeadersInit;
   auth?: boolean;
@@ -83,14 +112,7 @@ export async function apiRequest<T = unknown>(
   }
 
   if (!response.ok) {
-    const message =
-      payload &&
-        typeof payload === "object" &&
-        "message" in payload &&
-        typeof (payload as { message?: unknown }).message === "string"
-        ? (payload as { message: string }).message
-        : `Request failed with status ${response.status}`;
-    throw new ApiError(message, response.status);
+    throw new ApiError(formatApiErrorMessage(payload, response.status), response.status);
   }
 
   return payload as T;

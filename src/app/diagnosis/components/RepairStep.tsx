@@ -128,11 +128,19 @@ export default function RepairStep({ session, result, theme, onSuccess }: Props)
           throw new Error("لیست دستگاه‌ها از سرور نیامد. کمی بعد دوباره تلاش کنید.");
         }
         const problemTypes = await fetchRepairProblemTypes(device.id);
+        if (problemTypes.length === 0) {
+          throw new Error(
+            "نوع مشکل برای این دستگاه در سرور ثبت نشده است. کمی بعد دوباره تلاش کنید.",
+          );
+        }
         const problemType = matchProblemTypeForDiagnosis(
           problemTypes,
           diagnosisCatalog,
           session,
         );
+        if (!problemType) {
+          throw new Error("نوع مشکل برای ثبت درخواست یافت نشد.");
+        }
         const description = appendRepairDetails(transfer.description, {
           city: data.city,
           delivery: DELIVERY_OPTIONS.find((item) => item.id === data.delivery)?.label,
@@ -143,7 +151,7 @@ export default function RepairStep({ session, result, theme, onSuccess }: Props)
         const payload = buildRepairRequestPayload(
           { name: data.name, phone: data.phone, description },
           device.id,
-          problemType?.id ?? "",
+          problemType.id,
           devices,
           problemTypes,
         );
