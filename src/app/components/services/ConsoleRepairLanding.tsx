@@ -253,7 +253,7 @@ export default function ConsoleRepairLanding({
       <div className="container mx-auto px-6 pb-8">
         <FunnelNextStep
           title={`${service.title} در تهران`}
-          description="پیک آنلاین دستگاه را از تمام مناطق شهر و استان تهران می‌گیرد. مرکز حضوری در توپخانه است."
+          description="پیک آنلاین دستگاه را از تمام مناطق شهر و استان تهران می‌گیرد. مرکز حضوری در میدان امام خمینی است."
           actions={[
             {
               href: `/tehran/${service.slug}`,

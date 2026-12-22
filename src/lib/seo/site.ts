@@ -11,9 +11,9 @@ export const SITE_TEL_HREF = `tel:${SITE_PHONE}`;
 export const SITE_WHATSAPP_NUMBER = SITE_PHONE.replace(/^\+/, "");
 export const SITE_WHATSAPP_URL = `https://wa.me/${SITE_WHATSAPP_NUMBER}`;
 export const SITE_ADDRESS_DISPLAY =
-  "تهران، توپخانه پاساژ لیلا طبقه ۴ واحد ۲۱";
+  "تهران میدان امام خمینی پاساژ لباف طبقه سوم مغازه هنو الکترونیک";
 export const SITE_ADDRESS = {
-  streetAddress: "توپخانه، پاساژ لیلا، طبقه ۴، واحد ۲۱",
+  streetAddress: "میدان امام خمینی، پاساژ لباف، طبقه سوم، مغازه هنو الکترونیک",
   addressLocality: "تهران",
   addressRegion: "تهران",
   addressCountry: "IR",

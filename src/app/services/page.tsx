@@ -178,7 +178,7 @@ export default function ServicesIndexPage() {
         <div className="py-8">
           <FunnelNextStep
             title="در تهران زندگی می‌کنید؟"
-            description="پیک آنلاین در شهر و استان تهران دستگاه را از محل شما می‌گیرد. مرکز حضوری در توپخانه است."
+            description="پیک آنلاین در شهر و استان تهران دستگاه را از محل شما می‌گیرد. مرکز حضوری در میدان امام خمینی است."
             actions={[
               {
                 href: "/tehran",

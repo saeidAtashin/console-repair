@@ -31,7 +31,7 @@ export default function ContactPage() {
       >
         <h1 className="text-4xl font-black md:text-5xl">{TITLE}</h1>
         <p className="mt-4 max-w-2xl text-zinc-400">
-          مرکز {SITE_BRAND} در توپخانه آماده مشاوره و پذیرش تعمیر PS5، PS4، Xbox
+          مرکز {SITE_BRAND} در میدان امام خمینی آماده مشاوره و پذیرش تعمیر PS5، PS4، Xbox
           و دسته بازی است. برای ثبت کار، فرم تعمیر سریع‌تر از پیام است.
         </p>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
