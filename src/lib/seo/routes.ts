@@ -105,6 +105,7 @@ export const PUBLIC_SITEMAP_ENTRIES: SitemapEntry[] = [
 
   createSitemapEntry("/services/game-install", "weekly", 0.7),
   createSitemapEntry("/gta-6-installation", "weekly", 0.86),
+  createSitemapEntry("/gta-6-cheats", "weekly", 0.8),
 
   ...GAME_INSTALL_CONSOLES.map((slug) =>
     createSitemapEntry(

@@ -38,7 +38,9 @@ export default function Gta6Hero() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Gta6CallLink>تماس برای دریافت تخفیف ویژه</Gta6CallLink>
+            <Gta6CallLink className="min-h-14">
+              تماس برای دریافت تخفیف ویژه
+            </Gta6CallLink>
             <Link
               href="#install-terms"
               className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-extrabold text-white transition hover:border-fuchsia-300/50 hover:bg-white/10"

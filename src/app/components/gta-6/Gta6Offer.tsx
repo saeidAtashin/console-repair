@@ -25,7 +25,7 @@ export default function Gta6Offer() {
             شرایط ویژه نصب مطلع شو.
           </p>
           <div className="mt-8">
-            <Gta6CallLink>استعلام قیمت و تخفیف</Gta6CallLink>
+            <Gta6CallLink className="min-h-14">استعلام قیمت و تخفیف</Gta6CallLink>
           </div>
         </Gta6Motion>
 

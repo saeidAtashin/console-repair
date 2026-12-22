@@ -41,7 +41,7 @@ export default function Gta6Consoles() {
                     {consoleItem.description}
                   </p>
                   <div className="mt-6">
-                    <Gta6CallLink variant="ghost" className="w-full">
+                    <Gta6CallLink variant="ghost" className="min-h-14 w-full">
                       تماس برای استعلام شرایط
                     </Gta6CallLink>
                   </div>
