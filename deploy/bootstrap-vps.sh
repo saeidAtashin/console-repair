@@ -51,7 +51,10 @@ if [ ! -f .env ]; then
 fi
 
 echo "==> Building and starting container..."
-docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+docker compose -f docker-compose.vps.yml up -d --build --remove-orphans
+
+echo "==> Installing pull-based auto deploy..."
+bash deploy/install-auto-deploy.sh
 
 echo "==> Configuring nginx..."
 if command -v nginx >/dev/null 2>&1; then

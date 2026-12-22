@@ -25,47 +25,31 @@ jobs:
       - name: Install and build
         run: npm ci --legacy-peer-deps && npm run build
 
-      - name: Wipe remote .next before upload
+      - name: Try SSH deploy
+        id: ssh_deploy
+        continue-on-error: true
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_SSH_PORT || 22 }}
-          script: |
-            set -e
-            mkdir -p /root/fixbazi
-            rm -rf /root/fixbazi/.next
-
-      - name: Copy built app to VPS
-        uses: appleboy/scp-action@v1.0.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_SSH_PORT || 22 }}
-          source: ".next/standalone,.next/static,public,Dockerfile.prod,docker-compose.prod.yml,deploy"
-          target: "/root/fixbazi"
-          overwrite: true
-
-      - name: Build and restart on VPS
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_SSH_PORT || 22 }}
+          timeout: 20s
           command_timeout: 20m
           script: |
             set -e
-            cd /root/fixbazi
-            if [ ! -f .env ]; then
-              cp .env.example .env
-              sed -i 's|NEXT_PUBLIC_SITE_URL=.*|NEXT_PUBLIC_SITE_URL=https://fixbazi.ir|' .env
+            if [ -x /usr/local/sbin/fixbazi-update.sh ]; then
+              /usr/local/sbin/fixbazi-update.sh
+            else
+              echo "VPS pull updater is not installed."
+              exit 1
             fi
-            echo "${{ github.sha }}" > DEPLOY_SHA
-            docker compose -f docker-compose.prod.yml up -d --build --force-recreate --remove-orphans
-            docker image prune -f
-            echo -n "DEPLOY_SHA="
-            cat DEPLOY_SHA
-            curl -sI -o /dev/null -w "local3001 %{http_code}\n" http://127.0.0.1:3001/ || true
+
+      - name: Report deploy path
+        run: |
+          if [ "${{ steps.ssh_deploy.outcome }}" = "success" ]; then
+            echo "SSH deploy finished."
+          else
+            echo "Inbound SSH from GitHub Actions failed or timed out."
+            echo "Production updates through the VPS cron job that pulls origin/fixbazi-deploy."
+          fi
